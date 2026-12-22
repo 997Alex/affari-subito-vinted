@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Affari Subito ↔ Vinted · Compra basso, rivendi veloce</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d3f72'/%3E%3Ccircle cx='25' cy='27' r='12' fill='%23d8232a'/%3E%3Ccircle cx='39' cy='31' r='12' fill='%23007782' fill-opacity='.92'/%3E%3Cpath d='M19 47h26' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/stili.css">
+</head>
+<body>
+
+<!-- ===================== VISTA RICERCA ===================== -->
+<section id="vista-ricerca" class="vista">
+  <div class="hero">
+    <div class="hero-badge">Motore di ricerca affari · Subito.it + Vinted.it</div>
+    <h1 class="logo" aria-label="Affari Subito Vinted">Affari<span class="logo-subito">Subito</span><span class="logo-vinted">Vinted</span></h1>
+    <p class="tagline">
+      Cerca un oggetto: confrontiamo <strong>Subito.it</strong> e <strong>Vinted.it</strong>, scartiamo i prezzi
+      clickbait da <strong>0 € e 1 €</strong> e mettiamo gli annunci <strong>in ordine di prezzo</strong>.
+      Alla fine trovi il <strong>prezzo medio di vendita</strong> e il <strong>prezzo ottimale</strong> per
+      rivendere velocemente guadagnando.
+    </p>
+
+    <form id="form-ricerca" class="search-shell" autocomplete="off" novalidate>
+      <svg class="icon-lente" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M16 16l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <input id="input-query" name="q" type="search" maxlength="120" autocomplete="off"
+             placeholder="Cerca un oggetto da comprare e rivendere… (es. iphone 13, ps5, bici da corsa)"
+             aria-label="Oggetto da cercare" spellcheck="false">
+      <button type="button" id="btn-pulisci" class="clear-btn hidden" aria-label="Cancella testo" title="Cancella testo">×</button>
+      <button type="submit" class="btn-cerca" id="btn-cerca">Cerca</button>
+    </form>
+
+    <div class="siti-box" role="group" aria-label="Siti da cercare (almeno uno)">
+      <span class="siti-label">Cerca su</span>
+      <label class="sito-toggle subito" for="sito-subito" title="Cerca gli annunci su Subito.it">
+        <input type="checkbox" id="sito-subito" value="subito" checked>
+        <span class="sito-check" aria-hidden="true"></span>
+        <span class="sito-nome">Subito.it</span>
+      </label>
+      <label class="sito-toggle vinted" for="sito-vinted" title="Cerca gli annunci su Vinted.it">
+        <input type="checkbox" id="sito-vinted" value="vinted" checked>
+        <span class="sito-check" aria-hidden="true"></span>
+        <span class="sito-nome">Vinted.it</span>
+      </label>
+    </div>
+
+    <div class="hero-options">
+      <label class="opt-pagine" for="select-pagine">
+        <span>Pagine per sito</span>
+        <select id="select-pagine" aria-label="Numero di pagine di ricerca per sito">
+          <option value="1">1 pagina</option>
+          <option value="2" selected>2 pagine</option>
+          <option value="3">3 pagine</option>
+          <option value="5">5 pagine</option>
+        </select>
+      </label>
+      <span class="chip fisso" title="Gli annunci con prezzo 0 € o 1 € (spesso clickbait o prezzi fasulli) vengono esclusi da risultati e statistiche">✓ Prezzi 0 € e 1 € esclusi</span>
+      <span class="chip fisso" title="Dal più economico al più caro, con entrambi i siti insieme">✓ Ordinati per prezzo crescente</span>
+      <span class="chip fisso" title="Alla fine della lista: prezzo medio di vendita, prezzo ottimale e guadagno stimato">✓ Prezzo medio + prezzo ottimale</span>
+    </div>
+
+    <p id="errore-ricerca" class="msg-errore hidden" role="alert"></p>
+
+    <div class="hero-foot">
+      <div class="feature"><span class="feature-ico">🔎</span><span>Ricerca su Subito.it e Vinted.it</span></div>
+      <div class="feature"><span class="feature-ico">🚫</span><span>Esclude prezzi 0/1 € e non pertinenti</span></div>
+      <div class="feature"><span class="feature-ico">📊</span><span>Prezzo medio di vendita</span></div>
+      <div class="feature"><span class="feature-ico">🎯</span><span>Prezzo ottimale per vendere veloce</span></div>
+      <div class="feature"><span class="feature-ico">📥</span><span>Report + CSV + JSON</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== VISTA SCANSIONE ===================== -->
+<section id="vista-scansione" class="vista hidden">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <span class="mini-logo">Affari<span>Subito</span><span class="mini-vinted">Vinted</span></span>
+      <div class="query-pill" id="scan-query"></div>
+    </div>
+  </header>
+
+  <main class="scan-wrap">
+    <div class="scan-card">
+      <div class="scan-head">
+        <div class="ring" id="ring" role="img" aria-label="Avanzamento ricerca">
+          <div class="ring-inner"><span id="ring-pct">0%</span></div>
+        </div>
+        <div class="scan-head-text">
+          <h2 id="scan-titolo">Ricerca in corso…</h2>
+          <p id="scan-messaggio">Connessione ai siti…</p>
+          <div class="bar" id="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="bar-fill" id="barra-fill"></div>
+          </div>
+          <div class="scan-meta">
+            <span id="scan-fase">Fase: connessione</span>
+            <span id="scan-tempo">Tempo: 0:00</span>
+          </div>
+        </div>
+      </div>
+
+      <ol class="steps" id="steps">
+        <li data-step="connessione"><span class="step-dot"></span>Connessione</li>
+        <li data-step="subito"><span class="step-dot"></span>Ricerca Subito.it</li>
+        <li data-step="vinted"><span class="step-dot"></span>Ricerca Vinted.it</li>
+        <li data-step="analisi"><span class="step-dot"></span>Analisi e calcolo prezzi</li>
+        <li data-step="completato"><span class="step-dot"></span>Risultati pronti</li>
+      </ol>
+
+      <div class="stat-row">
+        <div class="stat"><span class="stat-label">Annunci trovati</span><span class="stat-val" id="st-trovati">0</span></div>
+        <div class="stat"><span class="stat-label">Annunci validi</span><span class="stat-val" id="st-validi">0</span></div>
+        <div class="stat"><span class="stat-label">Esclusi (0/1 €, non pertinenti…)</span><span class="stat-val" id="st-esclusi">0</span></div>
+        <div class="stat stat-ok"><span class="stat-label">Occasioni con guadagno</span><span class="stat-val" id="st-affari">0</span></div>
+      </div>
+
+      <div class="log-box">
+        <div class="log-head"><span class="log-dot"></span> Attività in tempo reale</div>
+        <div class="log-body" id="log-body"></div>
+      </div>
+
+      <p class="scan-note">
+        La ricerca apre un browser automatico senza finestra e visita Subito.it e/o Vinted.it con una breve pausa tra le pagine:
+        servono di solito 15–40 secondi. Puoi lasciare questa finestra aperta: i risultati compariranno qui al termine.
+      </p>
+    </div>
+  </main>
+</section>
+
+<!-- ===================== VISTA RISULTATI ===================== -->
+<section id="vista-risultati" class="vista hidden">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <span class="mini-logo cliccabile" id="logo-home" role="button" tabindex="0" title="Nuova ricerca">Affari<span>Subito</span><span class="mini-vinted">Vinted</span></span>
+      <form id="form-ricerca-2" class="search-shell compact" autocomplete="off" novalidate>
+        <svg class="icon-lente" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M16 16l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <input id="input-query-2" name="q" type="search" maxlength="120" autocomplete="off"
+               placeholder="Cerca un altro oggetto…" aria-label="Oggetto da cercare" spellcheck="false">
+        <button type="submit" class="btn-cerca btn-cerca-small" id="btn-cerca-2">Cerca</button>
+      </form>
+      <div class="siti-top" role="group" aria-label="Siti da cercare">
+        <label class="sito-toggle compatta subito" for="sito-2-subito" title="Cerca su Subito.it">
+          <input type="checkbox" id="sito-2-subito" value="subito" checked>
+          <span class="sito-check" aria-hidden="true"></span>
+          <span class="sito-nome">Subito</span>
+        </label>
+        <label class="sito-toggle compatta vinted" for="sito-2-vinted" title="Cerca su Vinted.it">
+          <input type="checkbox" id="sito-2-vinted" value="vinted" checked>
+          <span class="sito-check" aria-hidden="true"></span>
+          <span class="sito-nome">Vinted</span>
+        </label>
+      </div>
+      <select id="select-pagine-2" class="select-pagine" aria-label="Numero di pagine per sito da scansionare">
+        <option value="1">1 pagina</option>
+        <option value="2" selected>2 pagine</option>
+        <option value="3">3 pagine</option>
+        <option value="5">5 pagine</option>
+      </select>
+    </div>
+  </header>
+  <main class="res-wrap">
+    <div id="risultati-contenuto"></div>
+  </main>
+</section>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

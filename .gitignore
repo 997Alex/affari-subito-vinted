@@ -1,0 +1,18 @@
+# Cache Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Risultati e file di diagnosi generati dalle ricerche
+risultati/
+debug/
+
+# Ambienti virtuali
+.venv/
+venv/
+env/
+
+# Log e file di sistema
+*.log
+Thumbs.db
+.DS_Store
